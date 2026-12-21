@@ -1,0 +1,69 @@
+ZETheta PROJECT 1A — AUTONOMOUS FINANCIAL RESEARCH AGENT
+Build complete (Day 10, 20 Dec 2026). 211/211 tests passing.
+============================================================
+
+YE KYA HAI?
+-----------
+Ye ek AI agent hai jo financial research sawal leta hai, khud plan
+banata hai, 12 tools use karke data ikatha karta hai (company filings,
+financial data, web search, sentiment, transcripts, peer comparison
+waghera), phir evidence check karke ek mukammal research report
+banata hai — sources ke saath. Agar kuch tools fail ho jayein tab bhi
+agent report bana deta hai (Challenge 8 mein 50% tool failure par
+test ho chuka hai).
+
+ZIP KE ANDAR KYA HAI?
+---------------------
+- agent/        Agent ka dimagh: planner, executor, reliability
+                (retries, fallbacks), fault injection, query analyser
+- tools/        12 research tools + unke JSON schemas (tools/schemas/)
+- memory/       Agent ki memory: vector store, context manager, episodic log
+- synthesis/    Evidence ko jod kar report banana, conflict resolver
+- evaluation/   22-metric evaluation framework + benchmarks + dashboard
+- results/      Challenge 1–8 ki reports (Microsoft, Apple, Tesla risk,
+                cloud comparison, NVIDIA failure test waghera)
+- docs/         Architecture specification, har din ki viva notes
+                (day2 se day10), trace gallery, submission report draft
+- tests/        211 tests
+- demo.py       Agent ko chala kar dekhne ke liye demo
+- run_challenges.py  Challenge reports dobara generate karne ke liye
+- trace_gallery.py   Agent ke kaam ke traces dekhne ke liye
+- README.md     Project ki mukammal tafseel
+- requirements.txt / pyproject.toml  Python packages ki list
+- ERROR_LOG.md  Development ke doran aaye errors aur unke hal
+
+USE KAISE KARNA HAI? (apne computer par)
+----------------------------------------
+1. Zip file ko extract (unzip) karo.
+2. VS Code mein folder "AutonomousFinancialResearchAgent" kholo.
+3. Terminal kholo (VS Code mein Terminal > New Terminal).
+4. Python packages install karo:
+       pip install -r requirements.txt
+   (API keys ke baghair bhi demo/mock mode mein chalta hai —
+   kuch live data ke liye internet chahiye hota hai.)
+5. Demo chalao:
+       python demo.py
+   Ye agent ko ek sample research sawal par chala kar dikhayega:
+   plan, tool calls, aur final report.
+6. Saare tests chalao (sab pass hone chahiye, 211/211):
+       python -m pytest tests/ -q
+7. Challenge reports dekho: results/ folder mein challenge_1.md se
+   challenge_8.md tak ready reports hain.
+8. Viva ki tayyari: docs/ folder mein day2 se day10 tak ki notes
+   simple English mein hain — har din kya banaya, kyun banaya.
+
+IMPORTANT BAATEIN
+-----------------
+- Ye abhi sirf tumhare computer ke liye hai. GitHub par abhi kuch
+  commit/push nahi hua — tumhari permission ke baghair nahi hoga.
+- ZeTheta par submission bhi abhi nahi hui. 21–25 Dec testing hogi,
+  phir 25 Dec ko poora package tumhe dikha kar permission loonga,
+  tab hi submit hoga.
+- Kuch jagah data na mile to agent gap honestly likhta hai,
+  number invent nahi karta.
+
+AGLA STEP
+---------
+21–25 December: roz ek alag segment par testing (tech companies,
+banks, pharma/energy, retail, edge cases). Bug mila to fix hoga,
+naya feature nahi banega.
