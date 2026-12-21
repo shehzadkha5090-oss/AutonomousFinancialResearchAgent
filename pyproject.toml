@@ -1,0 +1,14 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ara1-autonomous-financial-research-agent"
+version = "0.1.0"
+description = "ARA-1: autonomous financial research agent with multi-source synthesis (ZeTheta Project 1A)"
+readme = "README.md"
+requires-python = ">=3.11"
+authors = [{ name = "Khurram Shehzad Khan", email = "shehzadkha5090@gmail.com" }]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

@@ -1,0 +1,40 @@
+# ARA-1 — Autonomous Financial Research Agent (ZeTheta Project 1A)
+# Free stack (spec Section 13): the agent runs end-to-end with no paid
+# API keys, in demo/mock mode. Python 3.11+ required.
+#
+# Note: configuration, logging and the whole test-suite use only the
+# Python standard library, so `python3 -m unittest discover -s tests -t .`
+# passes from a bare clone before anything below is installed. The
+# packages here are for the real tool integrations (Day 5 onwards).
+
+# --- Core ---------------------------------------------------------------
+pydantic>=2.0.0            # structured data models / output parsing
+httpx>=0.27.0              # HTTP client (EDGAR, search, news APIs)
+python-dotenv>=1.0.0       # .env loading (built-in fallback if absent)
+tenacity>=8.2.0            # retry logic with exponential backoff
+rich>=13.0.0               # terminal formatting / trace display
+
+# --- Memory: local vector database + local embeddings (free, on-device)
+chromadb>=0.4.0
+sentence-transformers>=2.2.0
+
+# --- Financial data and web sources (free) ------------------------------
+yfinance>=0.2.36           # statements, profiles, peer metrics
+beautifulsoup4>=4.12.0     # earnings-transcript / web page parsing
+textblob>=0.18.0           # news sentiment, computed locally
+vaderSentiment>=3.3.2      # news sentiment, computed locally
+
+# --- Testing --------------------------------------------------------------
+pytest>=8.0.0              # tests also run under stdlib unittest
+
+# --- Optional: LLM reasoning engine --------------------------------------
+# Uncomment ONE if you set the matching key in .env. Without these the
+# agent runs in deterministic mock mode (same tools, same traces).
+# openai>=1.30.0
+# anthropic>=0.25.0
+
+# --- Optional: agent frameworks ------------------------------------------
+# The core loop is implemented directly for viva explainability; see
+# docs/architecture_specification.md Section 13 for the rationale.
+# langchain>=0.2.0
+# langgraph>=0.1.0

@@ -1,0 +1,30 @@
+{
+  "intern_identifier": "shehzadkha5090@gmail.com",
+  "intern_name": "Khurram Shehzad Khan",
+  "intern_email": "shehzadkha5090@gmail.com",
+  "project_code": "1A",
+  "project_title": "Autonomous Financial Research Agent with Multi-Source Synthesis",
+  "submission_type": "github",
+  "submission_date": "2026-12-26T00:00:00Z",
+  "tech_stack": [
+    "Python",
+    "Chroma",
+    "sentence-transformers",
+    "SEC EDGAR API",
+    "yfinance",
+    "TextBlob/VADER",
+    "OpenAI/Anthropic API (optional, mock mode without key)"
+  ],
+  "duration_days": 15,
+  "github_repo_url": "https://github.com/shehzadkha5090-oss/AutonomousFinancialResearchAgent",
+  "assessment_criteria": {
+    "architecture_design": true,
+    "tool_orchestration": true,
+    "memory_system": true,
+    "error_handling": true,
+    "evaluation_framework": true,
+    "research_output_quality": true,
+    "code_quality": true,
+    "documentation": true
+  }
+}
