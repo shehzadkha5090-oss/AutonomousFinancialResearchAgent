@@ -1,0 +1,44 @@
+{
+  "name": "financial_data_api",
+  "description": "Use for structured financial statements and ratios (income statement, balance sheet, cash flow, ratios) over several years. Prefer one well-scoped call returning a full statement over many single-ratio calls. Do NOT use for narrative, risk factors or guidance - that is sec_filing_search and earnings_transcript.",
+  "parameters": {
+    "type": "object",
+    "properties": {
+      "ticker": {
+        "type": "string",
+        "description": "Stock ticker symbol, e.g. MSFT or AAPL.",
+        "minLength": 1,
+        "maxLength": 12
+      },
+      "statement_type": {
+        "type": "string",
+        "description": "Which statement to return.",
+        "enum": [
+          "income_statement",
+          "balance_sheet",
+          "cash_flow",
+          "ratios"
+        ]
+      },
+      "period": {
+        "type": "string",
+        "description": "Annual or quarterly figures (default: annual).",
+        "enum": [
+          "annual",
+          "quarterly"
+        ]
+      },
+      "years": {
+        "type": "integer",
+        "description": "How many years of history (default 3).",
+        "minimum": 1,
+        "maximum": 10
+      }
+    },
+    "required": [
+      "ticker",
+      "statement_type"
+    ],
+    "additionalProperties": false
+  }
+}

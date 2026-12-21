@@ -1,0 +1,36 @@
+{
+  "name": "sec_filing_search",
+  "description": "Use to retrieve authoritative SEC filings (10-K, 10-Q, 8-K, DEF 14A) for a US-listed company: audited financials, risk factors, MD&A. This is Tier 1 evidence, so prefer it over web_search for filing facts. Do NOT use for current prices, news, or non-US companies with no SEC filings.",
+  "parameters": {
+    "type": "object",
+    "properties": {
+      "ticker": {
+        "type": "string",
+        "description": "Stock ticker symbol, e.g. MSFT or AAPL.",
+        "minLength": 1,
+        "maxLength": 12
+      },
+      "filing_type": {
+        "type": "string",
+        "description": "SEC form type to retrieve.",
+        "enum": [
+          "10-K",
+          "10-Q",
+          "8-K",
+          "DEF 14A"
+        ]
+      },
+      "year": {
+        "type": "integer",
+        "description": "Optional filing year. Omit for the most recent filing.",
+        "minimum": 1990,
+        "maximum": 2100
+      }
+    },
+    "required": [
+      "ticker",
+      "filing_type"
+    ],
+    "additionalProperties": false
+  }
+}

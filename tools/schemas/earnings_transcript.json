@@ -1,0 +1,37 @@
+{
+  "name": "earnings_transcript",
+  "description": "Use to get management commentary from a company's earnings call for one quarter: guidance, tone, analyst Q&A. Tier 3 evidence - direct but subject to spin. Do NOT use as proof of audited numbers; verify figures against sec_filing_search or financial_data_api.",
+  "parameters": {
+    "type": "object",
+    "properties": {
+      "ticker": {
+        "type": "string",
+        "description": "Stock ticker symbol, e.g. MSFT or AAPL.",
+        "minLength": 1,
+        "maxLength": 12
+      },
+      "quarter": {
+        "type": "string",
+        "description": "Fiscal quarter of the call.",
+        "enum": [
+          "Q1",
+          "Q2",
+          "Q3",
+          "Q4"
+        ]
+      },
+      "year": {
+        "type": "integer",
+        "description": "Calendar year, e.g. 2025.",
+        "minimum": 1990,
+        "maximum": 2100
+      }
+    },
+    "required": [
+      "ticker",
+      "quarter",
+      "year"
+    ],
+    "additionalProperties": false
+  }
+}

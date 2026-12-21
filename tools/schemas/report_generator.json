@@ -1,0 +1,42 @@
+{
+  "name": "report_generator",
+  "description": "Use LAST, after evidence is gathered and checked, to format findings into the chosen report template with citations. Do NOT use it to generate facts - every section passed in must already be sourced; unsourced claims must not enter the report.",
+  "parameters": {
+    "type": "object",
+    "properties": {
+      "template": {
+        "type": "string",
+        "description": "Report shape to produce.",
+        "enum": [
+          "company_profile",
+          "earnings_analysis",
+          "risk_assessment",
+          "comparative_analysis",
+          "full_research_report"
+        ]
+      },
+      "sections": {
+        "type": "array",
+        "description": "Finished section texts, in order.",
+        "items": {
+          "type": "string",
+          "minLength": 1
+        },
+        "minItems": 1
+      },
+      "sources": {
+        "type": "array",
+        "description": "Citation strings for the sources used.",
+        "items": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "required": [
+      "template",
+      "sections"
+    ],
+    "additionalProperties": false
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "name": "news_sentiment",
+  "description": "Use to measure the tone of recent news about a company or topic before writing a sentiment section. Do NOT use sentiment as evidence that a financial claim is true; pair it with financial_data_api and fact_checker.",
+  "parameters": {
+    "type": "object",
+    "properties": {
+      "query": {
+        "type": "string",
+        "description": "Company name, ticker or topic to score news for.",
+        "minLength": 1
+      },
+      "num_articles": {
+        "type": "integer",
+        "description": "How many articles to score (default 20).",
+        "minimum": 1,
+        "maximum": 100
+      },
+      "lookback_days": {
+        "type": "integer",
+        "description": "Only articles from the last N days (default 30).",
+        "minimum": 1,
+        "maximum": 365
+      }
+    },
+    "required": [
+      "query"
+    ],
+    "additionalProperties": false
+  }
+}

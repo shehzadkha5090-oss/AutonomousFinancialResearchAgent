@@ -1,0 +1,49 @@
+{
+  "name": "vector_db_search",
+  "description": "Use FIRST, before any external call, to check long-term memory for prior research on this company or topic. Do NOT skip it and re-research from zero; also do not treat old memory as current - check retrieved_at and refresh stale facts externally.",
+  "parameters": {
+    "type": "object",
+    "properties": {
+      "query": {
+        "type": "string",
+        "description": "What to look for in memory, in plain words.",
+        "minLength": 1
+      },
+      "top_k": {
+        "type": "integer",
+        "description": "Maximum chunks to return (default 5).",
+        "minimum": 1,
+        "maximum": 50
+      },
+      "filter": {
+        "type": "object",
+        "description": "Optional metadata filter, e.g. {\"ticker\": \"MSFT\"}.",
+        "properties": {
+          "ticker": {
+            "type": "string",
+            "description": "Stock ticker symbol, e.g. MSFT or AAPL.",
+            "minLength": 1,
+            "maxLength": 12
+          },
+          "source_type": {
+            "type": "string",
+            "description": "Kind of stored document.",
+            "enum": [
+              "filing",
+              "financial_data",
+              "transcript",
+              "news",
+              "report",
+              "note"
+            ]
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "required": [
+      "query"
+    ],
+    "additionalProperties": false
+  }
+}

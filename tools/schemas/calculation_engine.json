@@ -1,0 +1,32 @@
+{
+  "name": "calculation_engine",
+  "description": "Use for original calculations from retrieved inputs: ratios, growth rates, margins, basic DCF, statistics - with intermediate steps shown. Do NOT do arithmetic in your head instead, and do not feed it numbers that have no cited source.",
+  "parameters": {
+    "type": "object",
+    "properties": {
+      "calculation_type": {
+        "type": "string",
+        "description": "Kind of calculation to run.",
+        "enum": [
+          "ratio",
+          "growth_rate",
+          "margin",
+          "dcf",
+          "statistics"
+        ]
+      },
+      "inputs": {
+        "type": "object",
+        "description": "Named numeric inputs, e.g. {\"current\": 120, \"previous\": 100}.",
+        "additionalProperties": {
+          "type": "number"
+        }
+      }
+    },
+    "required": [
+      "calculation_type",
+      "inputs"
+    ],
+    "additionalProperties": false
+  }
+}

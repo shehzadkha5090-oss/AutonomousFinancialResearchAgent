@@ -1,0 +1,35 @@
+{
+  "name": "web_search",
+  "description": "Use for current news, analysis and commentary that filings and structured data cannot answer (recent events, analyst views, sector themes). Do NOT use for structured numbers (revenue, margins, ratios) that financial_data_api or sec_filing_search answer authoritatively, and do not treat snippets as verified facts without fact_checker.",
+  "parameters": {
+    "type": "object",
+    "properties": {
+      "query": {
+        "type": "string",
+        "description": "Search query in plain words.",
+        "minLength": 1
+      },
+      "num_results": {
+        "type": "integer",
+        "description": "How many results to return (default 5).",
+        "minimum": 1,
+        "maximum": 20
+      },
+      "date_range": {
+        "type": "string",
+        "description": "How recent results must be (default: all).",
+        "enum": [
+          "day",
+          "week",
+          "month",
+          "year",
+          "all"
+        ]
+      }
+    },
+    "required": [
+      "query"
+    ],
+    "additionalProperties": false
+  }
+}

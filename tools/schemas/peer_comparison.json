@@ -1,0 +1,46 @@
+{
+  "name": "peer_comparison",
+  "description": "Use to identify a company's peers and compare them on named metrics in one matrix with rankings. Do NOT invent peers or metrics outside the enum, and do not compare companies from unrelated sectors.",
+  "parameters": {
+    "type": "object",
+    "properties": {
+      "ticker": {
+        "type": "string",
+        "description": "Stock ticker symbol, e.g. MSFT or AAPL.",
+        "minLength": 1,
+        "maxLength": 12
+      },
+      "num_peers": {
+        "type": "integer",
+        "description": "How many peers to include (default 5).",
+        "minimum": 1,
+        "maximum": 20
+      },
+      "metrics": {
+        "type": "array",
+        "description": "Metrics to compare (default: revenue_growth, operating_margin, pe_ratio).",
+        "items": {
+          "type": "string",
+          "enum": [
+            "revenue_growth",
+            "gross_margin",
+            "operating_margin",
+            "net_margin",
+            "pe_ratio",
+            "market_cap",
+            "debt_to_equity",
+            "roe",
+            "roa",
+            "eps"
+          ]
+        },
+        "minItems": 1,
+        "maxItems": 10
+      }
+    },
+    "required": [
+      "ticker"
+    ],
+    "additionalProperties": false
+  }
+}

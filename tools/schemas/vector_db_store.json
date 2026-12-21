@@ -1,0 +1,49 @@
+{
+  "name": "vector_db_store",
+  "description": "Use to save a verified finding or finished section to long-term memory for future sessions, with ticker/date/source_type metadata so it can be found and aged later. Do NOT store unverified claims, raw secrets, or duplicate copies of the same finding.",
+  "parameters": {
+    "type": "object",
+    "properties": {
+      "content": {
+        "type": "string",
+        "description": "The text to store.",
+        "minLength": 1
+      },
+      "metadata": {
+        "type": "object",
+        "description": "Labels for retrieval and freshness checks.",
+        "properties": {
+          "ticker": {
+            "type": "string",
+            "description": "Stock ticker symbol, e.g. MSFT or AAPL.",
+            "minLength": 1,
+            "maxLength": 12
+          },
+          "date": {
+            "type": "string",
+            "description": "Date of the finding, YYYY-MM-DD.",
+            "minLength": 10,
+            "maxLength": 10
+          },
+          "source_type": {
+            "type": "string",
+            "description": "Kind of stored document.",
+            "enum": [
+              "filing",
+              "financial_data",
+              "transcript",
+              "news",
+              "report",
+              "note"
+            ]
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "required": [
+      "content"
+    ],
+    "additionalProperties": false
+  }
+}

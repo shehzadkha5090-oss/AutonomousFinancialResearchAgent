@@ -1,0 +1,19 @@
+{
+  "name": "company_profile",
+  "description": "Use for a quick structured profile: sector, industry, market cap, executives, business description. Good first call for a new company. Do NOT use for detailed statements or ratios - use financial_data_api for those.",
+  "parameters": {
+    "type": "object",
+    "properties": {
+      "ticker": {
+        "type": "string",
+        "description": "Stock ticker symbol, e.g. MSFT or AAPL.",
+        "minLength": 1,
+        "maxLength": 12
+      }
+    },
+    "required": [
+      "ticker"
+    ],
+    "additionalProperties": false
+  }
+}
