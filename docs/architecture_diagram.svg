@@ -1,0 +1,182 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="920" viewBox="0 0 1400 920" role="img" aria-labelledby="title desc">
+  <title id="title">ARA-1 Autonomous Financial Research Agent — Architecture</title>
+  <desc id="desc">Plan-and-Execute planner with a bounded ReAct executor, a 12-tool registry, three-layer memory, multi-source synthesis with conflict resolution, fact checking, report generation, and evaluation.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#334155"/>
+    </marker>
+    <style>
+      .bg { fill: #f8fafc; }
+      .box { fill: #ffffff; stroke: #334155; stroke-width: 1.6; rx: 10; }
+      .core { fill: #dbeafe; stroke: #1d4ed8; stroke-width: 2; rx: 10; }
+      .tool { fill: #fef9c3; stroke: #a16207; stroke-width: 1.4; rx: 8; }
+      .mem { fill: #dcfce7; stroke: #15803d; stroke-width: 1.4; rx: 8; }
+      .out { fill: #fae8ff; stroke: #a21caf; stroke-width: 1.6; rx: 10; }
+      .band { fill: #fee2e2; stroke: #b91c1c; stroke-width: 1.3; stroke-dasharray: 6 4; rx: 8; }
+      .eval { fill: #ffedd5; stroke: #c2410c; stroke-width: 1.3; stroke-dasharray: 6 4; rx: 8; }
+      text { font-family: "Segoe UI", Arial, Helvetica, sans-serif; fill: #0f172a; }
+      .h { font-size: 26px; font-weight: 700; }
+      .sub { font-size: 14px; fill: #475569; }
+      .t { font-size: 16px; font-weight: 700; text-anchor: middle; }
+      .s { font-size: 12.5px; text-anchor: middle; fill: #334155; }
+      .lbl { font-size: 12px; fill: #475569; text-anchor: middle; font-style: italic; }
+      .line { stroke: #334155; stroke-width: 1.8; fill: none; marker-end: url(#arrow); }
+      .dash { stroke: #64748b; stroke-width: 1.5; fill: none; stroke-dasharray: 5 4; marker-end: url(#arrow); }
+    </style>
+  </defs>
+
+  <rect class="bg" x="0" y="0" width="1400" height="920"/>
+  <text class="h" x="40" y="44">ARA-1 — Autonomous Financial Research Agent</text>
+  <text class="sub" x="40" y="68">Khurram Shehzad Khan · ZeTheta Project 1A · Plan-and-Execute + bounded ReAct executor · free stack, mock mode without paid keys</text>
+
+  <!-- Intake / planning row -->
+  <rect class="box" x="40" y="110" width="180" height="84"/>
+  <text class="t" x="130" y="142">User Query</text>
+  <text class="s" x="130" y="164">research question</text>
+  <text class="s" x="130" y="182">(may be ambiguous)</text>
+
+  <rect class="core" x="270" y="110" width="230" height="84"/>
+  <text class="t" x="385" y="138">Query Analyzer</text>
+  <text class="s" x="385" y="160">type · entities · tickers</text>
+  <text class="s" x="385" y="178">ambiguity · disambiguation</text>
+
+  <rect class="core" x="550" y="110" width="230" height="84"/>
+  <text class="t" x="665" y="138">Planner</text>
+  <text class="s" x="665" y="160">numbered steps · tool choice</text>
+  <text class="s" x="665" y="178">dependencies · plan revisions</text>
+
+  <rect class="core" x="830" y="110" width="250" height="84"/>
+  <text class="t" x="955" y="138">Executor — ReAct Loop</text>
+  <text class="s" x="955" y="160">Thought → Action → Observation</text>
+  <text class="s" x="955" y="178">budget: ≤5 calls/step, ≤25/task</text>
+
+  <rect class="out" x="1130" y="110" width="230" height="84"/>
+  <text class="t" x="1245" y="138">Trace Log</text>
+  <text class="s" x="1245" y="160">every thought, call, result</text>
+  <text class="s" x="1245" y="178">→ trace gallery</text>
+
+  <path class="line" d="M 220 152 H 262"/>
+  <path class="line" d="M 500 152 H 542"/>
+  <path class="line" d="M 780 152 H 822"/>
+  <path class="dash" d="M 1080 152 H 1122"/>
+  <path class="dash" d="M 900 110 C 860 84, 760 84, 700 104"/>
+  <text class="lbl" x="800" y="88">revise plan on surprise / gap</text>
+
+  <!-- Tool registry -->
+  <rect class="box" x="270" y="250" width="810" height="196"/>
+  <text class="t" x="675" y="278">Tool Registry — 12 tools (JSON schemas, validation, caching, rate limits)</text>
+
+  <rect class="tool" x="290" y="296" width="185" height="128"/>
+  <text class="t" x="382" y="320">Data tools</text>
+  <text class="s" x="382" y="344">sec_filing_search</text>
+  <text class="s" x="382" y="364">financial_data_api</text>
+  <text class="s" x="382" y="384">company_profile</text>
+  <text class="s" x="382" y="404">peer_comparison</text>
+
+  <rect class="tool" x="490" y="296" width="185" height="128"/>
+  <text class="t" x="582" y="320">Web tools</text>
+  <text class="s" x="582" y="344">web_search</text>
+  <text class="s" x="582" y="364">earnings_transcript</text>
+  <text class="s" x="582" y="384">news_sentiment</text>
+  <text class="s" x="582" y="404">(TextBlob / VADER)</text>
+
+  <rect class="tool" x="690" y="296" width="185" height="128"/>
+  <text class="t" x="782" y="320">Memory tools</text>
+  <text class="s" x="782" y="344">vector_db_search</text>
+  <text class="s" x="782" y="364">vector_db_store</text>
+  <text class="s" x="782" y="390">checked before</text>
+  <text class="s" x="782" y="408">external calls</text>
+
+  <rect class="tool" x="890" y="296" width="170" height="128"/>
+  <text class="t" x="975" y="320">Analysis tools</text>
+  <text class="s" x="975" y="344">calculation_engine</text>
+  <text class="s" x="975" y="364">fact_checker</text>
+  <text class="s" x="975" y="384">report_generator</text>
+
+  <path class="line" d="M 955 194 V 242"/>
+  <text class="lbl" x="1015" y="224">validated tool calls</text>
+
+  <!-- Error handling band -->
+  <rect class="band" x="270" y="462" width="810" height="52"/>
+  <text class="t" x="675" y="486">Error handling: schema validation · retry + backoff · fallback chains · circuit breaker · graceful degradation</text>
+  <text class="s" x="675" y="504">never fabricate a figure to fill a gap — disclose data gaps in the report</text>
+
+  <!-- Data sources -->
+  <rect class="box" x="1130" y="250" width="230" height="196"/>
+  <text class="t" x="1245" y="278">Data Sources (free)</text>
+  <text class="s" x="1245" y="308">SEC EDGAR filings</text>
+  <text class="s" x="1245" y="332">yfinance statements</text>
+  <text class="s" x="1245" y="356">web / news search</text>
+  <text class="s" x="1245" y="380">public transcripts</text>
+  <text class="s" x="1245" y="412">tier-tagged results:</text>
+  <text class="s" x="1245" y="430">source · date · tier</text>
+  <path class="line" d="M 1080 348 H 1122"/>
+  <path class="dash" d="M 1122 380 H 1088"/>
+
+  <!-- Memory layers -->
+  <rect class="mem" x="40" y="250" width="200" height="84"/>
+  <text class="t" x="140" y="278">Short-Term Memory</text>
+  <text class="s" x="140" y="300">session context, traces,</text>
+  <text class="s" x="140" y="318">summarised findings</text>
+
+  <rect class="mem" x="40" y="356" width="200" height="84"/>
+  <text class="t" x="140" y="384">Long-Term Memory</text>
+  <text class="s" x="140" y="406">Chroma vector DB (local)</text>
+  <text class="s" x="140" y="424">MiniLM embeddings, metadata</text>
+
+  <rect class="mem" x="40" y="462" width="200" height="84"/>
+  <text class="t" x="140" y="490">Episodic Memory</text>
+  <text class="s" x="140" y="512">which tools / strategies</text>
+  <text class="s" x="140" y="530">worked, error patterns</text>
+
+  <path class="dash" d="M 240 292 C 420 240, 700 210, 900 196"/>
+  <text class="lbl" x="430" y="232">context</text>
+  <path class="dash" d="M 270 398 H 248"/>
+  <path class="dash" d="M 385 194 C 300 300, 220 430, 196 454"/>
+  <text class="lbl" x="252" y="352">write-back after verification</text>
+
+  <!-- Synthesis row -->
+  <rect class="core" x="270" y="566" width="250" height="96"/>
+  <text class="t" x="395" y="596">Synthesis Engine</text>
+  <text class="s" x="395" y="618">reliability hierarchy T1–T5</text>
+  <text class="s" x="395" y="636">conflict resolver · triangulation</text>
+  <text class="s" x="395" y="652">narrative threading</text>
+
+  <rect class="core" x="570" y="566" width="230" height="96"/>
+  <text class="t" x="685" y="596">Fact Checker</text>
+  <text class="s" x="685" y="618">every number traced</text>
+  <text class="s" x="685" y="636">to its source; &gt;5% conflict</text>
+  <text class="s" x="685" y="652">flagged, confidence scored</text>
+
+  <rect class="core" x="850" y="566" width="230" height="96"/>
+  <text class="t" x="965" y="596">Report Generator</text>
+  <text class="s" x="965" y="618">template sections, citations,</text>
+  <text class="s" x="965" y="636">data-gaps disclosure,</text>
+  <text class="s" x="965" y="652">methodology notes</text>
+
+  <rect class="out" x="1130" y="566" width="230" height="96"/>
+  <text class="t" x="1245" y="596">Research Report</text>
+  <text class="s" x="1245" y="618">structured, cited,</text>
+  <text class="s" x="1245" y="636">professional markdown</text>
+  <text class="s" x="1245" y="652">not investment advice</text>
+
+  <path class="line" d="M 700 514 C 560 540, 450 548, 405 558"/>
+  <text class="lbl" x="520" y="540">gathered evidence</text>
+  <path class="line" d="M 520 614 H 562"/>
+  <path class="line" d="M 800 614 H 842"/>
+  <path class="line" d="M 1080 614 H 1122"/>
+  <path class="dash" d="M 685 566 C 640 520, 620 500, 640 452"/>
+  <text class="lbl" x="612" y="520">re-query</text>
+
+  <!-- Evaluation -->
+  <rect class="eval" x="270" y="712" width="810" height="84"/>
+  <text class="t" x="675" y="740">Evaluation Framework — 22 metrics (FA · CO · AD · CS · AB)</text>
+  <text class="s" x="675" y="762">8 challenges · benchmarks · stress tests (50% tool failure) · token analysis · AB-4 = memory_hits / external_calls</text>
+  <text class="s" x="675" y="782">targets: hallucination &lt; 2% · tool efficiency ≥ 70% · error recovery ≥ 90%</text>
+
+  <path class="dash" d="M 1245 662 V 740 H 1088"/>
+  <path class="dash" d="M 270 754 H 196 V 554"/>
+  <text class="lbl" x="150" y="700">lessons</text>
+
+  <text class="sub" x="40" y="880">LLM reasoning is optional: with an OpenAI/Anthropic key the planner drafts with the model; without one, deterministic mock mode runs the same tools, traces, and cited report assembly.</text>
+</svg>
