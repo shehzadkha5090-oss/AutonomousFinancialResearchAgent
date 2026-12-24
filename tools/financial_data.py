@@ -44,8 +44,15 @@ from tools.http_client import HttpClient
 # usable data wins and the payload names the concept actually used.
 CONCEPTS: dict[str, dict[str, list[str]]] = {
     "income_statement": {
+        # Banks tag total net revenue (net interest income +
+        # noninterest income) as RevenuesNetOfInterestExpense;
+        # Goldman Sachs, Morgan Stanley and Wells Fargo file no
+        # current Revenues at all (Day 12 testing, 22 Dec 2026).
+        # It sits after Revenues so a filer reporting both for the
+        # same period (JPMorgan: identical values) keeps Revenues.
         "revenue": ["RevenueFromContractWithCustomerExcludingAssessedTax",
-                    "Revenues", "SalesRevenueNet"],
+                    "Revenues", "RevenuesNetOfInterestExpense",
+                    "SalesRevenueNet"],
         "cost_of_revenue": ["CostOfRevenue",
                             "CostOfGoodsAndServicesSold",
                             "CostOfGoodsSold"],
@@ -280,6 +287,20 @@ class FinancialDataClient:
         period_ends = sorted(
             {end for selected in per_item.values() for end in selected},
             reverse=True)[:count]
+        # Stale-concept masking (Day 12): an item whose newest
+        # reported period falls outside the returned periods (e.g.
+        # Morgan Stanley's Revenues, last filed for 2014) must be
+        # disclosed as a gap - concepts_used alone would claim the
+        # item is present while every returned statement lacks it.
+        # Same when the item is missing from the latest returned
+        # period: the newest figure shown is then not current.
+        if period_ends:
+            for item, selected in per_item.items():
+                if period_ends[0] not in selected:
+                    gaps.append(
+                        f"{item}: no value for latest period ended "
+                        f"{period_ends[0]}; newest reported period "
+                        f"ended {max(selected)}")
         statements = []
         for end in period_ends:
             line_items = {

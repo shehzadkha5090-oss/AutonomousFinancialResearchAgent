@@ -188,6 +188,13 @@ class SynthesisResult:
                              f"**{calc['result']}** "
                              f"(inputs: {calc['inputs']})")
             lines.append("")
+        if self.gaps:
+            # Day 13: synthesis gaps lived only in to_dict(), so a
+            # report reader never saw them.
+            lines.append("### Synthesis gaps (disclosed, not findings)")
+            lines.append("")
+            lines += [f"- {gap}" for gap in self.gaps]
+            lines.append("")
         lines.append(
             f"Cross-source synthesis points: "
             f"{self.cross_source_points}; original calculations: "
@@ -241,10 +248,23 @@ class SynthesisEngine:
                 "Tier 1 EDGAR matching, web snippets are context only.",
                 float(check.get("confidence_score") or 0.0),
                 ["fact_checker (EDGAR-first)"], kind="conflict"))
-        if not statements:
+        # Day 13 (XOM): a financial payload can arrive successfully
+        # yet carry zero statements - the ticker now resolves to a
+        # successor registrant (ExxonMobil Holdings Corp) with only
+        # 10-Qs and no 10-K yet, so the annual series is empty.
+        # Counting the payload itself as "statements present" hid
+        # that; require actual statement rows with line items.
+        has_rows = any(
+            statement.get("line_items")
+            for payload in statements
+            for statement in payload.get("statements", []))
+        if not has_rows:
+            subject = f" for {result.ticker}" if result.ticker else ""
             result.gaps.append(
-                "Synthesis had no live financial statements to work "
-                "from; quantitative themes are gaps, not findings.")
+                f"Synthesis had no live financial statement rows"
+                f"{subject} to work from (empty or absent financial "
+                "payload); quantitative themes are gaps, not "
+                "findings.")
         if sentiment is None or sentiment.get("overall_sentiment") is None:
             result.gaps.append(
                 "No live news-sentiment payload; sentiment-fact "
