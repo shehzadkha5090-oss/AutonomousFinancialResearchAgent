@@ -227,12 +227,18 @@ class TestResearchAgent(unittest.TestCase):
             self.agent.run("   ")
 
     def test_budget_exhaustion_is_disclosed_not_silent(self):
+        # Day 15: the budget reserves one call for the final report
+        # step, so a tight budget skips evidence steps as disclosed
+        # gaps but still delivers a report - status is
+        # completed_with_gaps, not budget_exhausted (that status now
+        # means the budget ran out before any report was assembled).
         agent = ResearchAgent(self.registry,
                               settings=mock_settings(ARA1_MAX_TOOL_CALLS="2"))
         result = agent.run("Create a comprehensive profile of Microsoft")
-        self.assertEqual(result.status, "budget_exhausted")
+        self.assertEqual(result.status, "completed_with_gaps")
         self.assertEqual(result.tool_calls_used, 2)
-        self.assertTrue(any("budget exhausted" in gap for gap in result.gaps))
+        self.assertTrue(result.report_markdown)
+        self.assertTrue(any("budget" in gap for gap in result.gaps))
 
     def test_failed_tool_becomes_a_gap_and_run_continues(self):
         # Break one handler via a fresh registry: profile crashes.

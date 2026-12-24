@@ -18,7 +18,8 @@ import sys
 from datetime import datetime, timezone
 from pathlib import Path
 
-from agent import ResearchAgent, load_settings
+from agent import ResearchAgent, RetryPolicy, load_settings
+from agent.fault_injection import FaultInjectingRegistry
 from tools import build_live_registry
 
 RESULTS_DIR = Path(__file__).parent / "results"
@@ -44,6 +45,155 @@ CASES: dict[int, dict] = {
              "and key risks", ["SHOP"]),
         ],
     },
+    12: {
+        "segment": "Banks and financials",
+        "cases": [
+            ("JPMorgan Chase risk and profitability",
+             "Analyse JPMorgan Chase (JPM) revenue growth, "
+             "profitability and key risks", ["JPM"]),
+            ("Bank of America earnings",
+             "Analyse Bank of America (BAC) latest earnings, revenue "
+             "growth and profitability", ["BAC"]),
+            ("Goldman Sachs vs Morgan Stanley comparison",
+             "Compare Goldman Sachs (GS) and Morgan Stanley (MS) on "
+             "revenue growth, margins and competitive position",
+             ["GS", "MS"]),
+            ("Visa profile",
+             "Give a company profile of Visa (V) with its financial "
+             "performance and outlook", ["V"]),
+            ("Wells Fargo risk",
+             "Analyse Wells Fargo (WFC) revenue growth, profitability "
+             "and key risks", ["WFC"]),
+        ],
+    },
+    13: {
+        "segment": "Pharma/healthcare and energy",
+        "cases": [
+            ("Pfizer risk and profitability",
+             "Analyse Pfizer (PFE) revenue growth, profitability "
+             "and key risks", ["PFE"]),
+            ("Eli Lilly earnings",
+             "Analyse Eli Lilly (LLY) latest earnings, revenue "
+             "growth and profitability", ["LLY"]),
+            ("Exxon Mobil vs Chevron comparison",
+             "Compare Exxon Mobil (XOM) and Chevron (CVX) on revenue "
+             "growth, margins and competitive position",
+             ["XOM", "CVX"]),
+            ("UnitedHealth profile",
+             "Give a company profile of UnitedHealth Group (UNH) "
+             "with its financial performance and outlook", ["UNH"]),
+            ("ConocoPhillips risk",
+             "Analyse ConocoPhillips (COP) revenue growth, "
+             "profitability and key risks", ["COP"]),
+            ("Merck profile",
+             "Give a company profile of Merck (MRK) with its "
+             "financial performance and outlook", ["MRK"]),
+        ],
+    },
+    14: {
+        "segment": "Retail/consumer, comparison and vague/ambiguous "
+                   "queries",
+        # Fourth element (Day 14): disambiguation expectations.
+        # Precise queries must need no assumptions; vague ones must
+        # state their assumed scope (or resolve none) in the report.
+        "cases": [
+            ("Walmart risk and profitability",
+             "Analyse Walmart (WMT) revenue growth, profitability "
+             "and key risks", ["WMT"],
+             {"needed": False, "assumed": []}),
+            ("Costco earnings",
+             "Analyse Costco Wholesale (COST) latest earnings, "
+             "revenue growth and profitability", ["COST"],
+             {"needed": False, "assumed": []}),
+            ("Home Depot vs Lowe's comparison",
+             "Compare Home Depot (HD) and Lowe's (LOW) on revenue "
+             "growth, margins and competitive position",
+             ["HD", "LOW"], {"needed": False, "assumed": []}),
+            ("Nike profile",
+             "Give a company profile of Nike (NKE) with its "
+             "financial performance and outlook", ["NKE"],
+             {"needed": False, "assumed": []}),
+            ("Vague: the retail companies",
+             "How are the retail companies doing?",
+             ["WMT", "COST", "TGT", "HD"],
+             {"needed": True,
+              "assumed": ["WMT", "COST", "TGT", "HD"]}),
+            ("Vague: US retail (geography, not a ticker)",
+             "What is happening in US retail?",
+             ["WMT", "COST", "TGT", "HD"],
+             {"needed": True,
+              "assumed": ["WMT", "COST", "TGT", "HD"]}),
+            ("Vague: pronoun with no company",
+             "Should I invest in it?", [],
+             {"needed": True, "assumed": [],
+              "no_company_evidence": True}),
+            ("Vague: biotech is not big tech",
+             "How are biotech companies doing?", [],
+             {"needed": True, "assumed": [],
+              "no_company_evidence": True}),
+        ],
+    },
+    15: {
+        "segment": "Edge cases and failure injection (final day)",
+        # Day 15 expect keys beyond Day 14's: "raises" (clean
+        # ValueError, no run), "min_gaps" (disclosed gaps at least),
+        # "fault" (simulated failure rate/tools/seed via
+        # FaultInjectingRegistry; retry sleeper is a no-op so test
+        # time stays bounded - backoff timing itself is unit-tested
+        # on Days 8/10, only the recovery behaviour is live here).
+        "cases": [
+            ("Edge: empty query", "", [],
+             {"raises": True}),
+            ("Edge: whitespace-only query", "   ", [],
+             {"raises": True}),
+            ("Edge: unknown ticker ZZZZZ",
+             "Analyse ZZZZZ revenue growth, profitability and risks",
+             ["ZZZZZ"],
+             {"needed": False, "assumed": [], "min_gaps": 1}),
+            ("Edge: unknown company name",
+             "Analyse Flibberty Gibbet revenue growth and risks", [],
+             {"needed": True, "assumed": [],
+              "no_company_evidence": True}),
+            ("Edge: duplicate ticker named twice",
+             "Analyse Apple (AAPL) and Apple (AAPL) revenue growth, "
+             "profitability and key risks", ["AAPL"],
+             {"needed": False, "assumed": []}),
+            ("Edge: unicode and emoji query",
+             "Analyse téchnology cömpanies — revenue € growth 📈", [],
+             {"needed": True, "assumed": [],
+              "no_company_evidence": True}),
+            ("Edge: non-English (Urdu) query",
+             "اپپل کمپنی کا تجزیہ کریں", [],
+             {"needed": True, "assumed": [],
+              "no_company_evidence": True}),
+            ("Edge: seven-ticker comparison (budget stress)",
+             "Compare AAPL, MSFT, GOOGL, AMZN, META, NVDA and TSLA "
+             "on revenue growth and margins",
+             ["AAPL", "MSFT", "GOOGL", "AMZN", "META", "NVDA",
+              "TSLA"],
+             {"needed": False, "assumed": []}),
+            ("Fault: 50% financial/SEC failure, Apple",
+             "Analyse Apple (AAPL) revenue growth, profitability "
+             "and key risks", ["AAPL"],
+             {"needed": False, "assumed": [],
+              "fault": {"rate": 0.5, "seed": 15,
+                        "tools": ("financial_data_api",
+                                  "sec_filing_search")}}),
+            ("Fault: 100% financial/SEC failure, Microsoft",
+             "Analyse Microsoft (MSFT) revenue growth, profitability "
+             "and key risks", ["MSFT"],
+             {"needed": False, "assumed": [], "min_gaps": 1,
+              "fault": {"rate": 1.0, "seed": 15,
+                        "tools": ("financial_data_api",
+                                  "sec_filing_search")}}),
+            ("Fault: 100% news/web failure, NVIDIA profile",
+             "Give a company profile of NVIDIA (NVDA) with its "
+             "financial performance and outlook", ["NVDA"],
+             {"needed": False, "assumed": [],
+              "fault": {"rate": 1.0, "seed": 15,
+                        "tools": ("news_sentiment", "web_search")}}),
+        ],
+    },
 }
 
 
@@ -51,7 +201,8 @@ def money_bn(value: float) -> str:
     return f"${abs(value) / 1e9:,.2f}bn"
 
 
-def check_case(result, expected_tickers: list[str]) -> list[tuple[str, bool, str]]:
+def check_case(result, expected_tickers: list[str],
+               expect: dict | None = None) -> list[tuple[str, bool, str]]:
     """Mechanical checks; (name, passed, detail). No judgement calls."""
     checks: list[tuple[str, bool, str]] = []
     report = result.report_markdown or ""
@@ -88,6 +239,53 @@ def check_case(result, expected_tickers: list[str]) -> list[tuple[str, bool, str
         f"errored tools={[o['tool'] for o in errored] or 'none'}; "
         f"recoveries={len(result.recoveries)}"))
 
+    # Day 14: disambiguation expectations. A vague query must carry
+    # its interpretation, assumptions and clarifying questions in
+    # the report, with assumed companies flagged as not user-named;
+    # an unresolved query must invent no company evidence at all.
+    if expect is not None:
+        needed = bool(result.plan.disambiguation.get("needed"))
+        checks.append((
+            f"disambiguation needed == {expect['needed']}",
+            needed == expect["needed"],
+            f"needed={needed}, ambiguity="
+            f"{result.plan.analysis.get('ambiguity_score')}"))
+        checks.append((
+            f"assumed scope == {expect['assumed'] or 'none'}",
+            result.plan.assumed_tickers == expect["assumed"],
+            f"assumed={result.plan.assumed_tickers or 'none'}, "
+            f"plan tickers={result.plan.tickers or 'none'}"))
+        if expect["needed"]:
+            checks.append((
+                "report states interpretation and clarifying "
+                "questions",
+                "Interpretation, scope and assumptions" in report
+                and "Clarifying questions" in report,
+                "present" if "Clarifying questions" in report
+                else "MISSING from report"))
+        if expect["assumed"]:
+            checks.append((
+                "assumed companies flagged as not named in query",
+                "not named in the" in report,
+                "flagged" if "not named in the" in report
+                else "NOT flagged"))
+        if expect.get("min_gaps"):
+            checks.append((
+                f"at least {expect['min_gaps']} disclosed gap(s) "
+                "(failure disclosed, not hidden or invented over)",
+                len(result.gaps) >= expect["min_gaps"],
+                f"gaps={len(result.gaps)}"))
+        if expect.get("no_company_evidence"):
+            company_obs = [o["tool"] for o in result.observations
+                           if o["tool"] in ("financial_data_api",
+                                            "company_profile",
+                                            "sec_filing_search")]
+            checks.append((
+                "no company evidence invented for unresolved query",
+                not company_obs and not result.plan.tickers,
+                f"company tools={company_obs or 'none'}, "
+                f"plan tickers={result.plan.tickers or 'none'}"))
+
     # Figures traceable: latest annual revenue from the Tier 1 payload
     # must appear, formatted, in the report; YoY growth recomputed
     # from the statements must match a percentage in the report.
@@ -99,8 +297,21 @@ def check_case(result, expected_tickers: list[str]) -> list[tuple[str, bool, str
                   if (s.get("line_items") or {}).get("revenue") is not None]
         annual.sort(key=lambda s: s.get("period_end") or "", reverse=True)
         if not annual:
-            checks.append(("financial payload carries revenue figures",
-                           False, "no statement with revenue"))
+            # Day 13 (XOM): a successor registrant may have no
+            # annual filing yet. Empty is acceptable only when the
+            # run discloses it as a named gap in result and report;
+            # silent absence still fails.
+            ticker = (obs.get("data") or {}).get("ticker", "?")
+            disclosed = any(
+                ticker in gap and "no annual" in gap
+                for gap in result.gaps) and ticker in report \
+                and "disclosed gap" in report
+            checks.append((
+                f"financial payload for {ticker} carries revenue, "
+                "or its absence is a disclosed gap",
+                disclosed,
+                "no revenue; disclosed as gap" if disclosed
+                else "no revenue and NOT disclosed"))
             continue
         latest = annual[0]
         revenue = latest["line_items"]["revenue"]
@@ -167,18 +378,61 @@ def main() -> int:
         "",
     ]
     total_checks = passed_checks = 0
-    for title, query, tickers in cases:
+    for case in cases:
+        title, query, tickers = case[0], case[1], case[2]
+        expect = case[3] if len(case) > 3 else None
         print(f"[{title}] {query}", flush=True)
-        agent = ResearchAgent(registry, settings=settings)
+        fault = (expect or {}).get("fault")
+        fault_registry = None
+        if fault:
+            fault_registry = FaultInjectingRegistry(
+                registry, failure_rate=fault["rate"],
+                faulted_tools=fault["tools"], seed=fault["seed"])
+            agent = ResearchAgent(
+                fault_registry, settings=settings,
+                retry_policy=RetryPolicy(
+                    sleeper=lambda _seconds: None, jitter_seconds=0.0))
+        else:
+            agent = ResearchAgent(registry, settings=settings)
         try:
             result = agent.run(query)
+        except ValueError as exc:
+            if (expect or {}).get("raises"):
+                # Day 15 edge case: a clean, immediate ValueError is
+                # the designed behaviour - no run, no invented work.
+                lines += [f"## {title}", "", f"Query: \"{query}\"", "",
+                          f"Raised **ValueError: {exc}** immediately, "
+                          "as designed - no plan, no tool calls, no "
+                          "invented report.", "",
+                          "| Check | Result | Detail |",
+                          "|---|---|---|",
+                          "| empty/whitespace query rejected cleanly "
+                          "| PASS | ValueError before planning |", ""]
+                total_checks += 1
+                passed_checks += 1
+                print("  ValueError as designed, 1/1 checks pass",
+                      flush=True)
+                continue
+            lines += [f"## {title}", "", f"Query: \"{query}\"", "",
+                      f"**CRASHED: ValueError: {exc}**", ""]
+            total_checks += 1
+            print(f"  CRASHED {exc}", flush=True)
+            continue
         except Exception as exc:  # a crash is a finding, record it
             lines += [f"## {title}", "", f"Query: \"{query}\"", "",
                       f"**CRASHED: {type(exc).__name__}: {exc}**", ""]
             total_checks += 1
             print(f"  CRASHED {exc}", flush=True)
             continue
-        checks = check_case(result, tickers)
+        if (expect or {}).get("raises"):
+            lines += [f"## {title}", "", f"Query: \"{query}\"", "",
+                      "**FAIL: expected a clean ValueError, but the "
+                      f"run proceeded with status {result.status}.**",
+                      ""]
+            total_checks += 1
+            print("  FAIL: expected ValueError", flush=True)
+            continue
+        checks = check_case(result, tickers, expect)
         total_checks += len(checks)
         passed_checks += sum(1 for _, ok, _ in checks if ok)
         lines += [
@@ -200,6 +454,16 @@ def main() -> int:
             lines.append(f"| {name} | {'PASS' if ok else '**FAIL**'} "
                          f"| {detail} |")
         lines.append("")
+        if fault_registry is not None:
+            stats = fault_registry.stats()
+            lines.append(
+                f"- simulated failure: {stats['injected_failures']} "
+                f"injected of {stats['faulted_tool_attempts']} "
+                f"attempts on {list(stats['faulted_tools'])} "
+                f"(configured {stats['failure_rate_configured']:.0%}, "
+                f"seed {stats['seed']}, realised "
+                f"{stats['realised_failure_rate']}); retry sleeper "
+                "was a no-op to bound test time")
         for note in profile_notes(result):
             lines.append(f"- {note}")
         if result.gaps:
