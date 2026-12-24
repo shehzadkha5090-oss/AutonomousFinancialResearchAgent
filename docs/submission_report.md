@@ -2,13 +2,12 @@
 
 **Author:** Khurram Shehzad Khan — BS Artificial Intelligence, University of Haripur
 **Programme:** ZeTheta Agentic AI Role, Project 1A of 4
-**Date:** 20 December 2026 (build complete; testing Days 11–15, 21–25 December)
+**Date:** 24 December 2026 (build complete 20 December; testing Days 11–15 completed 21–24 December)
 **Repository:** https://github.com/shehzadkha5090-oss/AutonomousFinancialResearchAgent
 
-> **DRAFT — prepared 20 December 2026 at build completion.** Testing
-> results (Days 11–15) and the final package verification will be
-> added before submission. Nothing in this report is submitted until
-> the complete package has been reviewed and approved by the author.
+> **Final report — 24 December 2026.** Build completed 20 December;
+> five testing days (Days 11–15) were completed 21–24 December and
+> their results, defects and fixes are recorded in Section 5.
 
 ## Abstract
 
@@ -29,7 +28,7 @@ planner through exactly the same tools, traces and report assembly,
 so any reviewer can clone and run the full pipeline for free.
 
 The build was completed in 10 days (11–20 December 2026) under a
-compressed schedule, leaving five days for testing. All eight
+compressed schedule, leaving five days for testing (completed 21–24 December, one day early at the author's instruction). All eight
 progressive challenges were executed against live data. The three
 scored runs (Challenges 6–8) reached overall evaluation scores of
 0.925, 0.903 and 0.836 on a 22-metric framework, with factual
@@ -192,8 +191,44 @@ SEC large-payload downloads) led to caching the parsed filing so
 same 10-K twice. Live re-run after the fix: 11/11 checks pass;
 effective Day 11 result 47/47.
 
-Test suite: **214 tests, all passing, no network** (fake-transport
+### Testing Days 12–15 (21–24 December)
+
+Each day ran the live agent on real problems from one segment, with
+mechanical checks (status, steps, tier citations, no mock evidence,
+revenue figures and recomputed growth matched against the report,
+gaps disclosed). Failing first runs are kept in the repository
+(`results/testing_day<N>_before_fix.md`); fixes only, no new features.
+
+| Day | Segment | First run | After fixes | Defects found and fixed |
+|---|---|---|---|---|
+| 11 (21 Dec) | Technology | 44/47 | 47/47 | Multi-ticker synthesis dropped the second company; duplicate 10-K download (latency) |
+| 12 (22 Dec) | Banks/financials | 41/44 | 47/47 | Bank revenue concept (`RevenuesNetOfInterestExpense`); stale-item gap disclosure |
+| 13 (23 Dec) | Pharma/healthcare + energy | 54/55 | 55/55 | Successor registrant (XOM) empty statements payload passed silently; now a disclosed gap |
+| 14 (24 Dec) | Retail/consumer + vague queries | 96/106 | 106/106 | "US" and pronoun "I" read as tickers; "biotech" substring-matched the tech segment |
+| 15 (24 Dec) | Edge cases + failure injection | 92/111 | 111/111 | Budget exhaustion skipped the report step itself (no report despite full evidence); retry recoveries left no record |
+
+Day 15 detail: empty/whitespace queries are rejected cleanly with a
+`ValueError` before planning; an unknown ticker (ZZZZZ) completes
+with four disclosed gaps and no invented figures; an unknown company
+name, a unicode/emoji query and a non-English (Urdu) query stay
+honestly unresolved with clarifying questions and no invented
+company evidence; a duplicated ticker is de-duplicated; a
+seven-ticker comparison (AAPL, MSFT, GOOGL, AMZN, META, NVDA, TSLA)
+now delivers a report naming all seven with traceable revenue
+figures, skipping one web-search step as a disclosed gap to preserve
+the report within the 25-call budget. Failure injection (seed 15):
+50% financial/SEC failure on Apple recovered by retry (1 injected of
+3 attempts); 100% financial/SEC failure on Microsoft (6 of 6)
+completed with gaps and fallback evidence labelled lower-confidence;
+100% news/web failure on NVIDIA (6 of 6) completed with gaps,
+recovered via memory fallback. Retry backoff timing was a no-op
+sleeper in these live runs to bound test time; the timing logic
+itself is unit-tested.
+
+Test suite: **234 tests, all passing, no network** (fake-transport
 fixtures for integrations; seeded fault injection for degradation).
+234 = 211 at build completion + 23 testing-day regressions
+(Days 11–15: 3 + 3 + 4 + 6 + 7).
 
 ## 6. Limitations and proposed corrections
 
@@ -217,7 +252,7 @@ fixtures for integrations; seeded fault injection for degradation).
 ## 7. How to run
 
 ```bash
-python3 -m unittest discover -s tests -t .   # 214 tests, no network
+python3 -m unittest discover -s tests -t .   # 234 tests, no network
 python3 demo.py                              # Days 1-10 demo, mock mode
 python3 demo.py --live                       # same plan, live tools
 python3 run_challenges.py eval               # Challenges 6-8 + dashboard
@@ -238,9 +273,9 @@ No API key is required for any of the above. Optional keys
 | Evaluation dashboard | `results/evaluation_report.md` |
 | Trace gallery | `docs/trace_gallery.md` |
 | Error log (7 deliberate errors) | `ERROR_LOG.md` |
-| Day-by-day viva notes | `docs/day2_*.md` … `docs/day10_*.md` |
-| Tests (214) | `tests/` |
-| Testing-day results (Days 11–15) | `results/testing_day<N>.md` — Day 11 added 21 Dec |
+| Day-by-day viva notes | `docs/day2_*.md` … `docs/day15_*.md` |
+| Tests (234) | `tests/` |
+| Testing-day results (Days 11–15) | `results/testing_day11.md` … `testing_day15.md` (+ `_before_fix` first runs) |
 | This report | `docs/submission_report.md` |
 
 ## 9. AI tools used (disclosure, Part E5.3)
@@ -254,9 +289,10 @@ No API key is required for any of the above. Optional keys
   fault injection, plus their tests and the challenge reports.
   Architectural decisions are my own, reviewed and adopted by me, and
   all AI-assisted material is validated against the brief before
-  inclusion. Code produced with AI assistance is tested (214 unit
+  inclusion. Code produced with AI assistance is tested (234 unit
   tests, all passing, no network) and understood by me. Days 11–15
-  testing and any fixes will be disclosed the same way.
+  testing (21–24 December) and the fixes it produced were done the
+  same way and are disclosed here.
 
 ## 10. Declaration
 
@@ -267,6 +303,6 @@ work becomes ZeTheta intellectual property as stated in the brief.
 
 Name: Khurram Shehzad Khan
 Signature: ______________________
-Date: ______________________
+Date: 24 December 2026
 
 *Research exercise only — not investment advice.*

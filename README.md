@@ -2,18 +2,19 @@
 
 **Author:** Khurram Shehzad Khan — BS Artificial Intelligence, University of Haripur
 **Programme:** ZeTheta Agentic AI Role, Project 1A of 4
-**Status:** BUILD COMPLETE — Day 10 of 15 (20 December 2026).
+**Status:** COMPLETE — build finished Day 10 (20 December 2026);
+testing Days 11–15 completed 21–24 December 2026.
 All twelve tools real, three-layer memory, synthesis with conflict
 resolution, reliability (retries/fallbacks/circuit breaker),
 disambiguation, the 22-metric evaluation framework, and all eight
 challenges generated from live data — including Challenge 8, a full
 NVIDIA report under 50% simulated tool failure, scored against a
-no-fault control. 214 tests passing, no network. Days 11–15 are
-testing only (a different segment each day; Day 11 technology
-companies done 21 Dec - `results/testing_day11.md`, one
-comparison-synthesis defect found, fixed and re-verified live), then the submission
-package is presented for approval before anything is submitted.
-Target completion 26 December 2026 (extended date 10 January 2027).
+no-fault control. 234 tests passing, no network. Testing days
+(technology, banks, pharma/energy, retail/vague queries, edge cases
+and failure injection) each found defects that were fixed and
+re-verified live — see `results/testing_day11.md` …
+`results/testing_day15.md` and Section 5 of
+`docs/submission_report.md`.
 
 ## Overview
 
@@ -125,11 +126,12 @@ python3 -m unittest discover -s tests -t . -v
 ```
 
 After installing `requirements.txt`, `python3 -m pytest` works too. Current result
-(21 December 2026): **214 tests, all passing, no network** — tool registry (Day 2),
+(24 December 2026): **234 tests, all passing, no network** — tool registry (Day 2),
 configuration/logging (Day 3), core loop/prompts/parser (Day 4), real integrations
 with fake-transport fixtures (Day 5), memory system (Day 6), remaining tools
-(Day 7), synthesis/reliability (Day 8), disambiguation/evaluation (Day 9) and
-Challenge 8 fault injection/degradation (Day 10).
+(Day 7), synthesis/reliability (Day 8), disambiguation/evaluation (Day 9),
+Challenge 8 fault injection/degradation (Day 10) and testing-day regressions
+(Days 11–15).
 
 ## Quick Smoke Check
 
@@ -257,7 +259,7 @@ As required by Part E5.3 of the project brief, I disclose the AI assistance used
   disambiguation/evaluation and Challenge 8 fault injection, plus their tests and the
   challenge reports. Architectural decisions are my own, reviewed and adopted by me,
   and all AI-assisted material is validated against the brief before inclusion. Code
-  produced with AI assistance is tested (214 unit tests, all passing, no network) and
+  produced with AI assistance is tested (217 unit tests, all passing, no network) and
   understood by me. Days 11–15 testing and any fixes will be disclosed the same way.
 
 ## Disclaimer
