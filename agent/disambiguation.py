@@ -26,6 +26,7 @@ Rules here are deliberately narrow and readable:
 
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -144,7 +145,18 @@ def disambiguate(analysis: QueryAnalysis) -> Disambiguation:
 
     lowered = query.lower()
     for keyword, (segment, entities, focus) in SEGMENT_SCOPES.items():
-        if keyword not in lowered:
+        # Whole-word match (optional plural/agent suffix), never a
+        # substring: Day 14, "biotech companies" matched "tech" and
+        # silently assumed Microsoft/Apple/Alphabet/NVIDIA.
+        variants = {
+            "banks": r"banks?",
+            "tech": r"tech(?:nology|nologies)?",
+            "technology": r"technolog(?:y|ies)",
+            "pharma": r"pharma(?:ceuticals?)?",
+            "energy": r"energ(?:y|ies)",
+            "retail": r"retail(?:ers?|s)?",
+        }
+        if not re.search(rf"\b(?:{variants[keyword]})\b", lowered):
             continue
         assumed = [Entity(name=name, ticker=ticker, mention=keyword,
                           assumed=True,

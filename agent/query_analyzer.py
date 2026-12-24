@@ -70,7 +70,16 @@ ENTITY_LEXICON: dict[str, tuple[str, str, str]] = {
 NOT_TICKERS = {
     "AI", "CEO", "CFO", "EPS", "GDP", "IPO", "SEC", "USA", "USD",
     "Q1", "Q2", "Q3", "Q4", "10K", "10Q", "AWS", "GCP", "API",
+    # Geography, not companies (Day 14: "US retail" resolved to a
+    # ticker "US" and suppressed disambiguation entirely).
+    "US", "UK", "EU",
 }
+
+#: Single letters that are ordinary English (pronoun "I", article
+#: "A") far more often than tickers. They count as tickers only in
+#: explicit parenthesised form - "Agilent (A)" - never bare
+#: (Day 14: "Should I invest in it?" resolved to ticker "I").
+_ENGLISH_SINGLE_LETTERS = {"I", "A"}
 
 # Order matters: "Apple earnings vs consensus" is an earnings query,
 # not a comparison, so earnings/risk win over the generic "vs".
@@ -102,7 +111,7 @@ _GEOGRAPHY_TERMS = ("us ", "u.s.", "usa", "america", "europe", "uk",
 _FOCUS_TERMS = ("earnings", "revenue", "growth", "margin", "credit",
                 "risk", "valuation", "profit", "cash", "debt",
                 "dividend", "share price", "stock")
-_PRONOUNS = (" it ", " they ", " them ", " its ", " their ")
+_PRONOUNS = ("it", "they", "them", "its", "their")
 
 #: Ambiguity at/above this needs explicit disambiguation assumptions.
 AMBIGUITY_THRESHOLD = 0.4
@@ -181,6 +190,9 @@ def _find_entities(query: str) -> list[Entity]:
         token = match.group(0)
         if token in NOT_TICKERS:
             continue
+        if token in _ENGLISH_SINGLE_LETTERS \
+                and f"({token})" not in query:
+            continue
         if any(e.ticker == token for _, e in found):
             continue
         found.append((match.start(), Entity(
@@ -238,7 +250,10 @@ def analyze_query(query: str) -> QueryAnalysis:
         add(0.15, "no analytical focus stated (earnings, credit, "
                   "growth, valuation, ...)")
         missing.append("analytical focus")
-    if not entities and any(p in lowered for p in _PRONOUNS):
+    # Word boundaries, not padded substrings: "invest in it?" ends
+    # the pronoun with punctuation (Day 14).
+    if not entities and any(
+            re.search(rf"\b{p}\b", lowered) for p in _PRONOUNS):
         add(0.20, "pronoun with no named antecedent")
     if len(query.split()) <= 5:
         add(0.10, "very short query (five words or fewer)")
