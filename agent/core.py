@@ -302,18 +302,31 @@ class Budget:
         self.max_per_step = max_per_step
         self.used_total = 0
         self._used_per_step: dict[int, int] = {}
+        #: Calls held back for the final report step(s). Day 15
+        #: finding: a seven-ticker comparison spent all 25 calls on
+        #: evidence and the report step itself was skipped, so a run
+        #: with full evidence produced no report at all.
+        self.reserved = 0
 
     def can_spend(self, step_number: int, *,
-                  logical: bool = True) -> tuple[bool, str]:
+                  logical: bool = True,
+                  exempt: bool = False) -> tuple[bool, str]:
         """Whether one more call may run.
 
         ``logical=False`` marks a retry attempt of a call already
         counted against the step budget: it still spends from the
         task budget (every attempt is a real API call) but not
-        from the per-step logical-call budget.
+        from the per-step logical-call budget. ``exempt=True`` is
+        the final report step spending from the reserved calls.
         """
         if self.used_total >= self.max_total:
             return False, f"task budget exhausted ({self.max_total} tool calls)"
+        if not exempt and self.reserved and \
+                self.used_total >= self.max_total - self.reserved:
+            return False, (
+                "task budget reserved for the final report step "
+                f"({self.reserved} call(s) held back of "
+                f"{self.max_total})")
         if logical and \
                 self._used_per_step.get(step_number, 0) >= self.max_per_step:
             return False, (
@@ -322,8 +335,10 @@ class Budget:
             )
         return True, ""
 
-    def spend(self, step_number: int, *, logical: bool = True) -> None:
-        allowed, reason = self.can_spend(step_number, logical=logical)
+    def spend(self, step_number: int, *, logical: bool = True,
+              exempt: bool = False) -> None:
+        allowed, reason = self.can_spend(
+            step_number, logical=logical, exempt=exempt)
         if not allowed:
             raise RuntimeError(reason)
         self.used_total += 1
@@ -641,7 +656,12 @@ class ResearchAgent:
             f"{step.tool}:{json.dumps(step.arguments, sort_keys=True, default=str)}"
             for step in plan.steps
         }
-        for step in plan.steps:
+        for index, step in enumerate(plan.steps):
+            # Day 15: hold back one call per remaining report step
+            # so evidence gathering can never starve the report.
+            budget.reserved = sum(
+                1 for later in plan.steps[index:]
+                if later.tool == "report_generator")
             self._execute_step(step, result, budget, seen_calls,
                                planned_signatures)
 
@@ -654,7 +674,11 @@ class ResearchAgent:
             "recoveries": len(result.recoveries),
         }
         result.tool_calls_used = budget.used_total
-        if any("budget exhausted" in gap for gap in result.gaps):
+        if any("budget exhausted" in gap for gap in result.gaps) \
+                and not result.report_markdown:
+            # Budget ran out before a report could be assembled.
+            # If the report was delivered (Day 15 reserve), skipped
+            # evidence steps are disclosed gaps, not a failed run.
             result.status = "budget_exhausted"
         elif result.gaps:
             result.status = "completed_with_gaps"
@@ -741,6 +765,27 @@ class ResearchAgent:
             if call.tool == "report_generator" and isinstance(
                     envelope["data"], dict):
                 result.report_markdown = envelope["data"].get("markdown")
+            # Day 13 (XOM successor registrant): a financial call can
+            # succeed yet return zero statement rows (no 10-K under
+            # the current registrant yet). That empty payload must
+            # reach the report's data-gaps section and the run
+            # status, not pass as silent success.
+            if call.tool == "financial_data_api" and not envelope.get(
+                    "mock") and isinstance(envelope["data"], dict) \
+                    and not envelope["data"].get("statements"):
+                data = envelope["data"]
+                gap = (
+                    f"Step {step.number} (financial_data_api) returned "
+                    f"no {data.get('period', 'annual')} "
+                    f"{data.get('statement_type', 'statement')} rows "
+                    f"for {data.get('ticker', 'the company')} "
+                    f"(registrant {data.get('company_name', 'unknown')}, "
+                    f"CIK {data.get('cik', 'unknown')}); quantitative "
+                    "findings for it are a disclosed gap, not "
+                    "evidence - no figures were borrowed from a "
+                    "predecessor registrant or another company.")
+                result.gaps.append(gap)
+                trace.append(TraceEvent("gap", gap, step=step.number))
             return
 
         step.status = "failed"
@@ -802,7 +847,8 @@ class ResearchAgent:
             while attempts < self._retry_policy.max_attempts:
                 attempts += 1
                 allowed, reason = budget.can_spend(
-                    step.number, logical=(attempts == 1))
+                    step.number, logical=(attempts == 1),
+                    exempt=(tool == "report_generator"))
                 if not allowed:
                     if primary and attempts == 1 and last_envelope is None:
                         step.status = "skipped"
@@ -818,7 +864,8 @@ class ResearchAgent:
                         "stopping retries/fallbacks",
                         step=step.number))
                     break
-                budget.spend(step.number, logical=(attempts == 1))
+                budget.spend(step.number, logical=(attempts == 1),
+                             exempt=(tool == "report_generator"))
                 seen_calls.add(signature)
                 trace.append(TraceEvent(
                     "action",
@@ -833,6 +880,28 @@ class ResearchAgent:
                 last_envelope = envelope
                 if envelope["error"] is None:
                     self._circuit_breaker.record_success(tool)
+                    if attempts > 1:
+                        # Day 15 finding: a call that failed then
+                        # succeeded on retry left an errored
+                        # observation with no recovery on record, so
+                        # the failure looked undisclosed. Record it
+                        # with the same shape as a fallback recovery.
+                        result.recoveries.append({
+                            "step": step.number, "failed_tool": tool,
+                            "fallback_tool": f"{tool} (retry)",
+                            "reason": (f"transient failure recovered "
+                                       f"on attempt {attempts} of "
+                                       f"{self._retry_policy.max_attempts}"),
+                            "confidence_note": "same tool, same tier",
+                            "original_error": next(
+                                (o["error"] for o in reversed(
+                                    result.observations[:-1])
+                                 if o["tool"] == tool and o.get("error")),
+                                None),
+                        })
+                        log_event(logger, "retry_recovered",
+                                  step=step.number, tool=tool,
+                                  attempt=attempts)
                     mock_note = (" [MOCK - do not cite]"
                                  if envelope.get("mock") else "")
                     trace.append(TraceEvent(
